@@ -171,6 +171,7 @@ def build_ideogram_json(
                     "bbox": bbox,
                     "text": text,
                     "desc": desc or f"Text reading '{text}'.",
+                    "color_palette": item["color"]
                 }
             )
         else:
@@ -179,6 +180,7 @@ def build_ideogram_json(
                     "type": "obj",
                     "bbox": bbox,
                     "desc": desc,
+                    "color_palette": item["color"]
                 }
             )
     return {

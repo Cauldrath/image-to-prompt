@@ -275,22 +275,18 @@ function buildStyleDescription(target = state) {
 }
 
 function elementToJson(item) {
-  const itemType = item.type === "text" ? "text" : "obj";
-  const bbox = parseBbox(item.bbox);
-  const desc = item.description || item.label || "object";
-  if (itemType === "text") {
-    return {
-      type: "text",
-      bbox,
-      text: item.text || item.label || "",
-      desc,
-    };
-  }
-  return {
-    type: "obj",
-    bbox,
-    desc,
+  const obj = {
+    type: item.type === "text" ? "text" : "obj",
+    bbox: parseBbox(item.bbox)
   };
+  if (obj.type === "text") {
+    obj.text = item.text || item.label || "";
+  }
+  obj.desc = item.description || item.label || "object";
+  if (item.color) {
+    obj.color_palette = [item.color];
+  }
+  return obj;
 }
 
 function defaultJson(target = state) {
@@ -600,6 +596,7 @@ function makeItemRow(item) {
         <input class="text-value-input" value="${escapeHtml(item.text || item.label || "")}" aria-label="Literal text" />
       </label>
       <textarea class="desc-input" aria-label="Item description">${escapeHtml(item.description || "")}</textarea>
+      <input class="color-input" value="${escapeHtml(item.color || "")}" aria-label="Color Palette" />
     </div>
     <div class="item-actions">
       <button class="mini hide-btn" type="button" title="Hide">${item.hidden ? "Show" : "Hide"}</button>
@@ -624,6 +621,7 @@ function makeItemRow(item) {
   const textWrap = row.querySelector(".text-value-wrap");
   const textInput = row.querySelector(".text-value-input");
   const descInput = row.querySelector(".desc-input");
+  const colorInput = row.querySelector(".color-input");
 
   labelInput.addEventListener("input", (event) => {
     const value = event.target.value;
@@ -667,6 +665,11 @@ function makeItemRow(item) {
   });
   descInput.addEventListener("input", (event) => {
     item.description = event.target.value;
+    updateJson();
+  });
+  colorInput.addEventListener("input", (event) => {
+    item.color = event.target.value;
+    event.target.closest(".item-row").querySelector('.swatch').style.background = event.target.value;
     updateJson();
   });
   row.querySelector(".hide-btn").addEventListener("click", (event) => {
@@ -1038,7 +1041,7 @@ function addBox() {
     text: "",
     description: "object",
     bbox: [300, 300, 700, 700],
-    color: "#BDBAB2",
+    color: "",
     hidden: false,
     _lastLabel: "object",
   };
